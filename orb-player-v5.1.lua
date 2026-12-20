@@ -489,14 +489,14 @@ local function openList()
 	listF.Size = UDim2.new(0, 0, 0, 0)
 	local tw = TweenService:Create(listF, TweenInfo.new(0.18), {
 		Size = UDim2.new(0, 280, 0, 320)
-	end)
+	})
 	tw:Play()
 end
 
 local function closeList()
 	local tw = TweenService:Create(listF, TweenInfo.new(0.15), {
 		Size = UDim2.new(0, 0, 0, 0)
-	end)
+	})
 	tw:Play()
 	tw.Completed:Connect(function()
 		listF.Visible = false
