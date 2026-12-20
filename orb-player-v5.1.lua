@@ -485,16 +485,14 @@ local function openList()
 	rebuildList()
 	listF.Visible = true
 	listF.Size = UDim2.new(0, 0, 0, 0)
-	local tw = TweenService:Create(listF, TweenInfo.new(0.18), {
-		Size = UDim2.new(0, 280, 0, 320)
-	})
+	local goalsOpen = { Size = UDim2.new(0, 280, 0, 320) }
+	local tw = TweenService:Create(listF, TweenInfo.new(0.18), goalsOpen)
 	tw:Play()
 end
 
 local function closeList()
-	local tw = TweenService:Create(listF, TweenInfo.new(0.15), {
-		Size = UDim2.new(0, 0, 0, 0)
-	})
+	local goalsClose = { Size = UDim2.new(0, 0, 0, 0) }
+	local tw = TweenService:Create(listF, TweenInfo.new(0.15), goalsClose)
 	tw:Play()
 	tw.Completed:Connect(function()
 		listF.Visible = false
