@@ -152,7 +152,6 @@ end
 
 local function autoRelease(tool)
 	if not tool then return end
-	-- tool activate/deactivate
 	for _ = 1, 4 do
 		pcall(function()
 			tool:Activate()
@@ -166,7 +165,6 @@ local function autoRelease(tool)
 	pcall(function()
 		tool:Activate()
 	end)
-	-- auto mouse click (setinha do mouse) + touch for mobile
 	pcall(function()
 		local cam = workspace.CurrentCamera
 		local vp = cam and cam.ViewportSize or Vector2.new(500, 500)
