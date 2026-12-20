@@ -2,7 +2,7 @@
   - based on v5
   - 1000 orbs, max charge speed
   - chase works at extreme distance / void (Y very low/high)
-  - NO mouse click (mobile safe) — only tool:Activate
+  - auto mouse click (setinha) + tool:Activate for better release
 ]]
 
 local Players = game:GetService("Players")
@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 local Debris = game:GetService("Debris")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
+local VirtualInputManager = game:GetService("VirtualInputManager")
 
 local player = Players.LocalPlayer
 if not player then
@@ -151,18 +152,38 @@ end
 
 local function autoRelease(tool)
 	if not tool then return end
+	-- tool activate/deactivate
 	for _ = 1, 4 do
 		pcall(function()
 			tool:Activate()
 		end)
-		task.wait(0.04)
+		task.wait(0.03)
 	end
 	pcall(function()
 		tool:Deactivate()
 	end)
-	task.wait(0.03)
+	task.wait(0.02)
 	pcall(function()
 		tool:Activate()
+	end)
+	-- auto mouse click (setinha do mouse) + touch for mobile
+	pcall(function()
+		local cam = workspace.CurrentCamera
+		local vp = cam and cam.ViewportSize or Vector2.new(500, 500)
+		local x = vp.X / 2
+		local y = vp.Y / 2
+		VirtualInputManager:SendMouseButtonEvent(x, y, 0, true, game, 1)
+		task.wait(0.04)
+		VirtualInputManager:SendMouseButtonEvent(x, y, 0, false, game, 1)
+	end)
+	pcall(function()
+		local cam = workspace.CurrentCamera
+		local vp = cam and cam.ViewportSize or Vector2.new(500, 500)
+		local x = vp.X / 2
+		local y = vp.Y / 2
+		VirtualInputManager:SendTouchEvent(0, true, x, y, game)
+		task.wait(0.04)
+		VirtualInputManager:SendTouchEvent(0, false, x, y, game)
 	end)
 end
 
@@ -456,35 +477,26 @@ local function rebuildList()
 					end
 				end
 				b.BackgroundColor3 = Color3.fromRGB(120, 50, 200)
-				sound(6895079853, 0.3)
 			end)
 		end
 	end
-	scroll.CanvasSize = UDim2.new(0, 0, 0, math.max(220, n * 40))
+	scroll.CanvasSize = UDim2.new(0, 0, 0, n * 39)
 end
 
 local function openList()
-	tempPick = alvo
 	rebuildList()
 	listF.Visible = true
 	listF.Size = UDim2.new(0, 0, 0, 0)
-	TweenService:Create(listF, TweenInfo.new(0.22, Enum.EasingStyle.Back), {
-		Size = UDim2.new(0, 260, 0, 320)
-	}):Play()
-	task.spawn(function()
-		while listF.Visible do
-			task.wait(1)
-			if listF.Visible then
-				rebuildList()
-			end
-		end
+	local tw = TweenService:Create(listF, TweenInfo.new(0.18), {
+		Size = UDim2.new(0, 280, 0, 320)
 	end)
+	tw:Play()
 end
 
 local function closeList()
 	local tw = TweenService:Create(listF, TweenInfo.new(0.15), {
 		Size = UDim2.new(0, 0, 0, 0)
-	})
+	end)
 	tw:Play()
 	tw.Completed:Connect(function()
 		listF.Visible = false
@@ -526,11 +538,13 @@ local function oneWave(target)
 		return false
 	end
 
-	status.Text = "Releasing..."
+	status.Text = "Auto releasing..."
 	status.TextColor3 = Color3.fromRGB(255, 200, 60)
 	task.wait(0.08)
 	autoRelease(tool)
-	task.wait(0.15)
+	task.wait(0.12)
+	autoRelease(tool)
+	task.wait(0.1)
 
 	if not loopAtivo then
 		return false
@@ -560,18 +574,18 @@ local function oneWave(target)
 end
 
 local function startLoop()
-	if loopAtivo then
+	if not alvo or not alvo.Parent then
+		status.Text = "Select a player first"
+		status.TextColor3 = Color3.fromRGB(255, 160, 50)
 		return
 	end
-	if not alvo then
-		status.Text = "Select a player first"
-		status.TextColor3 = Color3.fromRGB(255, 70, 70)
+	if loopAtivo then
 		return
 	end
 	loopAtivo = true
 	btnStart.Text = "Running..."
 	btnPick.Text = "Stop"
-	btnPick.BackgroundColor3 = Color3.fromRGB(200, 85, 20)
+	btnPick.BackgroundColor3 = Color3.fromRGB(210, 45, 45)
 	task.spawn(function()
 		while loopAtivo do
 			if not alvo or not alvo.Parent then
@@ -675,4 +689,4 @@ UserInputService.InputChanged:Connect(function(input)
 	end
 end)
 
-print("[Orb Player Only v5.1] loaded | 1000 orbs | no mouse click | real chase | made by fickus")
+print("[Orb Player Only v5.1] loaded | 1000 orbs | auto mouse click | real chase | made by fickus")
